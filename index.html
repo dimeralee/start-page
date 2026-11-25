@@ -181,6 +181,21 @@ h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .foot{margin:0;text-align:center;font-size:11px;letter-spacing:.06em;color:var(--muted)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:520px){.input-area{flex-wrap:wrap}.input-area input{flex-basis:100%}.input-area select{flex:1}.tab{flex:1}}
+.pt-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pt-g{flex:none;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.25);font-size:11.5px;font-weight:700}
+.pt-d{flex:none;width:24px;height:28px;border-radius:7px;display:inline-grid;place-items:center;background:rgba(255,255,255,.10);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.lt-h3{margin:12px 0 2px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.lt-h3 span{font-weight:500;color:var(--muted);margin-left:6px}
+/* LOTTO:CSS */
+.lotto{padding:14px 18px;width:100%;max-width:376px;margin:0 auto}
+.lt-list{list-style:none;margin:0;padding:0}
+.lt-list li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lt-k{flex:none;width:18px;font-size:11px;font-weight:700;color:var(--muted)}
+.lb{flex:none;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#0A0A0B;font-variant-numeric:tabular-nums}
+.lb.y{background:#D8B35A}.lb.b{background:#6F93C9}.lb.r{background:#C77A7A}.lb.g{background:#9A9AA4}.lb.e{background:#7FAE8A}
+.lotto details{margin-top:8px;font-size:12px;color:var(--muted)}
+.lotto summary{cursor:pointer}
+.lotto .note{margin:8px 0 0;font-size:10.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -259,6 +274,18 @@ h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
       <div class="ph"><h2 id="st">일정</h2><span class="sub" id="s-time"></span></div>
       <ul id="s-list" class="s-list"></ul>
     </section>
+    <!-- LOTTO:START -->
+    <section class="card lotto" aria-labelledby="lt">
+      <div class="ph"><h2 id="lt">이번 주 복권 제안</h2><span class="sub">로또 1252회 · 11/28(토)</span></div>
+      <ul class="lt-list"><li><span class="lt-k">A</span><b class="lb y">4</b><b class="lb b">14</b><b class="lb r">21</b><b class="lb g">32</b><b class="lb g">36</b><b class="lb g">39</b></li><li><span class="lt-k">B</span><b class="lb b">14</b><b class="lb b">15</b><b class="lb b">19</b><b class="lb r">23</b><b class="lb g">32</b><b class="lb e">45</b></li><li><span class="lt-k">C</span><b class="lb b">11</b><b class="lb b">18</b><b class="lb b">19</b><b class="lb r">29</b><b class="lb g">34</b><b class="lb e">41</b></li><li><span class="lt-k">D</span><b class="lb y">8</b><b class="lb b">15</b><b class="lb r">27</b><b class="lb r">30</b><b class="lb g">35</b><b class="lb e">41</b></li><li><span class="lt-k">E</span><b class="lb y">8</b><b class="lb b">16</b><b class="lb r">25</b><b class="lb g">33</b><b class="lb g">34</b><b class="lb e">42</b></li></ul>
+      <!-- PENSION:START -->
+      <p class="lt-h3">연금복권720+<span>11/26(목) 추첨 · 구매 완료</span></p>
+      <div class="pt-row"><span class="pt-g">모든 조</span><b class="pt-d">1</b><b class="pt-d">4</b><b class="pt-d">2</b><b class="pt-d">0</b><b class="pt-d">3</b><b class="pt-d">5</b></div>
+      <!-- PENSION:END -->
+      <details><summary>고정 번호 5조합</summary><ul class="lt-list"><li><span class="lt-k">1</span><b class="lb y">1</b><b class="lb y">2</b><b class="lb y">7</b><b class="lb y">10</b><b class="lb b">20</b><b class="lb r">26</b></li><li><span class="lt-k">2</span><b class="lb y">6</b><b class="lb y">7</b><b class="lb y">10</b><b class="lb b">16</b><b class="lb r">26</b><b class="lb g">35</b></li><li><span class="lt-k">3</span><b class="lb y">2</b><b class="lb b">20</b><b class="lb r">25</b><b class="lb g">31</b><b class="lb g">33</b><b class="lb e">45</b></li><li><span class="lt-k">4</span><b class="lb y">10</b><b class="lb b">13</b><b class="lb b">17</b><b class="lb r">30</b><b class="lb g">32</b><b class="lb e">43</b></li><li><span class="lt-k">5</span><b class="lb y">1</b><b class="lb y">5</b><b class="lb r">22</b><b class="lb r">29</b><b class="lb g">40</b><b class="lb e">44</b></li></ul></details>
+      <p class="note">제안일 2026-11-25 · 역대 1등 조합 제외 · 확률은 모든 조합 동일</p>
+    </section>
+    <!-- LOTTO:END -->
     </div>
 
     <section class="card news" aria-labelledby="nt">
