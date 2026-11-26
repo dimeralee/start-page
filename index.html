@@ -287,7 +287,7 @@ h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
       <ul id="s-list" class="s-list"></ul>
     </section>
     <!-- LOTTO:START -->
-    <section class="card lotto" aria-labelledby="lt">
+    <section class="card lotto" aria-labelledby="lt" data-ver="202611270000">
       <div class="ph"><h2 id="lt">이번 주 복권 제안</h2><span class="sub">로또 1252회 · 11/28(토)</span></div>
       <details class="pk-d"><summary>제안 5조합</summary><p class="lt-h3 pk-line" data-game="lotto">제안 5조합<span>이번 회차</span><span class="pk-btns"><button type="button" class="pk-btn" data-act="re">다시제안</button><button type="button" class="pk-btn pk-buy" data-act="buy">구매</button></span></p>
       <ul class="lt-list"><li><span class="lt-k">A</span><b class="lb y">4</b><b class="lb b">14</b><b class="lb r">21</b><b class="lb g">32</b><b class="lb g">36</b><b class="lb g">39</b></li><li><span class="lt-k">B</span><b class="lb b">14</b><b class="lb b">15</b><b class="lb b">19</b><b class="lb r">23</b><b class="lb g">32</b><b class="lb e">45</b></li><li><span class="lt-k">C</span><b class="lb b">11</b><b class="lb b">18</b><b class="lb b">19</b><b class="lb r">29</b><b class="lb g">34</b><b class="lb e">41</b></li><li><span class="lt-k">D</span><b class="lb y">8</b><b class="lb b">15</b><b class="lb r">27</b><b class="lb r">30</b><b class="lb g">35</b><b class="lb e">41</b></li><li><span class="lt-k">E</span><b class="lb y">8</b><b class="lb b">16</b><b class="lb r">25</b><b class="lb g">33</b><b class="lb g">34</b><b class="lb e">42</b></li></ul></details>
@@ -976,21 +976,6 @@ h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 </script>
 
 <script>
-/* 추첨 결과 '확인' 단추: 누르면 결과 블록을 지우고, 같은 회차는 다시 표시하지 않음 */
-(function(){
-  function key(id){return 'rs-hide-'+id}
-  document.querySelectorAll('.rs-box[data-rs]').forEach(function(box){
-    var id=box.getAttribute('data-rs');
-    try{ if(localStorage.getItem(key(id))){ box.remove(); return; } }catch(e){}
-    var btn=box.querySelector('.rs-ok');
-    if(btn) btn.addEventListener('click',function(){
-      try{ localStorage.setItem(key(id),'1'); }catch(e){}
-      box.remove();
-    });
-  });
-})();
-</script>
-<script>
 /* 복권 제안 단추와 추첨 결과 표시.
    - 다시제안: 새 번호 / 구매: 구매완료 표시 (회차별로 저장)
    - 결과 상자(.rs-box[data-win])는 예약 작업이 당첨번호만 적어 두면, 마지막에 제안된 번호(다시제안 포함)와 고정 5조합을 이 스크립트가 대조해 그림
@@ -1065,7 +1050,14 @@ h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
     else{st.bought=!st.bought;if(!st.nums)st.nums=curNums(g)}
     st.t=Date.now();state[g][key]=st;store();ui(g);results();push();
   }
-  GAMES.forEach(function(g){var l=line(g);if(l)l.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(b&&!b.disabled){e.preventDefault();act(g,b.getAttribute('data-act'))}})});
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.pk-line [data-act]');
+    if(b&&!b.disabled){e.preventDefault();act(b.closest('.pk-line').getAttribute('data-game'),b.getAttribute('data-act'));return}
+    var ok=e.target.closest&&e.target.closest('.rs-box .rs-ok');
+    if(ok){var box=ok.closest('.rs-box'),id=box.getAttribute('data-rs');try{localStorage.setItem('rs-hide-'+id,'1')}catch(x){}box.remove()}
+  });
+  /* 결과 상자 '확인'으로 숨긴 것은 다시 표시하지 않음 */
+  function hideSeen(){[].forEach.call(document.querySelectorAll('.rs-box[data-rs]'),function(box){try{if(localStorage.getItem('rs-hide-'+box.getAttribute('data-rs')))box.remove()}catch(x){}})}
 
   /* 추첨 결과 대조 */
   var LR={6:'1등',5:'3등',4:'4등',3:'5등'};
@@ -1104,7 +1096,18 @@ h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
       var ok=box.querySelector('.rs-ok');box.innerHTML=h;box.appendChild(ok||Object.assign(document.createElement('button'),{type:'button',className:'rs-ok',textContent:'확인'}));
     });
   }
-  applyAll();
+  hideSeen();applyAll();
+
+  /* PC 파일(file://)로 열었을 때: 핸드폰용 GitHub Pages에 더 새 복권 카드가 있으면 그것으로 바꿔 보여 줌 (PC가 꺼져 있던 동안의 결과·제안 반영) */
+  if(location.protocol==='file:'){
+    fetch('https://dimeralee.github.io/start-page/?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){
+      if(!t)return;
+      var rs=new DOMParser().parseFromString(t,'text/html').querySelector('section.card.lotto'),ls=document.querySelector('section.card.lotto');
+      if(!rs||!ls)return;
+      if((rs.getAttribute('data-ver')||'')<=(ls.getAttribute('data-ver')||''))return;
+      ls.replaceWith(document.importNode(rs,true));hideSeen();applyAll();
+    }).catch(function(){});
+  }
 
   /* 핸드폰·PC 동기화 (할 일 동기화 로그인 사용, todos 표에 숨은 행 하나로 저장) */
   var chan=null;
