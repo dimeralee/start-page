@@ -1073,19 +1073,22 @@ h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
       var date=box.getAttribute('data-date')||'',round=box.getAttribute('data-round')||'',h='';
       if(g==='lotto'){
         var win=box.getAttribute('data-win').split(',').map(Number),bonus=+box.getAttribute('data-bonus');
-        var fx=get('fixed',key),fb2=!!(fx&&fx.bought),best=null,rows='';
-        function rowL(lbl,s,b){var R=lottoRank(s,win,bonus);if(!best||R.lv<best.lv)best={lv:R.lv,r:R.r,l:lbl};return '<li><span class="lt-k">'+lbl+'</span>'+s.map(function(n){return ball(n,win.indexOf(n)<0&&!(R.r==='2등'&&n===bonus))}).join('')+tag(R.m+'개 · '+R.r+(b?' · 구매완료':''))+'</li>'}
+        var fx=get('fixed',key),fb2=!!(fx&&fx.bought),best=null,bestB=null,rows='';
+        function rowL(lbl,s,b){var R=lottoRank(s,win,bonus);if(!best||R.lv<best.lv)best={lv:R.lv,r:R.r,l:lbl};if(b&&(!bestB||R.lv<bestB.lv))bestB={lv:R.lv,r:R.r,l:lbl};return '<li><span class="lt-k">'+lbl+'</span>'+s.map(function(n){return ball(n,win.indexOf(n)<0&&!(R.r==='2등'&&n===bonus))}).join('')+tag(R.m+'개 · '+R.r+(b?' · 구매완료':''))+'</li>'}
         nums.forEach(function(s,i){rows+=rowL('ABCDE'[i],s,bought)});
         fixedNums().forEach(function(s,i){rows+=rowL(String(i+1),s,fb2)});
-        h='<p class="lt-h3">로또 '+round+'회 결과<span>'+date+' · '+(best&&best.lv<9?'최고 '+best.l+' '+best.r:'모두 낙첨')+'</span></p>'+
+        h='<p class="lt-h3">로또 '+round+'회 결과<span>'+date+' · '+(bestB?'구매 '+(bestB.lv<9?bestB.l+' '+bestB.r:'낙첨')+' · ':'')+(best&&best.lv<9?'최고 '+best.l+' '+best.r:'모두 낙첨')+'</span></p>'+
           '<ul class="lt-list"><li><span class="lt-k" style="width:auto;white-space:nowrap;margin-right:2px">당첨</span>'+win.map(function(n){return ball(n)}).join('')+'<span class="lt-k" style="text-align:center">+</span>'+ball(bonus)+'</li>'+rows+'</ul>';
       }else{
-        var w=box.getAttribute('data-win'),bn=box.getAttribute('data-bonus'),P=penRank(nums,w,bn),pu=box.getAttribute('data-purchased'),Q=pu&&pu!==nums?penRank(pu,w,bn):null;
-        h='<p class="lt-h3">연금복권720+ '+round+'회 결과<span>'+date+' · '+(Q?'제안 '+P.r+' · 구매 '+Q.r:P.r)+'</span></p>'+
+        /* 구매완료를 누른 번호가 있으면 그 번호를 '구매'로 먼저 판정하고, 예약 작업이 올린 제안 번호는 따로 보여 줌 */
+        var w=box.getAttribute('data-win'),bn=box.getAttribute('data-bonus'),pu=box.getAttribute('data-purchased')||'',ent=[],seen={};
+        function addE(lbl,n){if(n&&/^\d{6}$/.test(n)&&!seen[n]){seen[n]=1;ent.push({l:lbl,n:n,R:penRank(n,w,bn)})}}
+        if(bought)addE('구매',nums);addE('구매',pu);addE(bought||nums===fb?'제안':'다시제안',nums);addE('제안',fb);
+        var head=ent.length===1&&ent[0].l==='제안'?ent[0].R.r:ent.map(function(e){return e.l+' '+e.R.r}).join(' · ');
+        h='<p class="lt-h3">연금복권720+ '+round+'회 결과<span>'+date+' · '+head+'</span></p>'+
           '<div class="pt-row"><span class="pt-g">1등 '+w.charAt(0)+'조</span>'+digits(w.slice(1))+'</div>'+
           '<div class="pt-row"><span class="pt-g">보너스</span>'+digits(bn)+'</div>'+
-          '<div class="pt-row"><span class="pt-g">제안 (모든 조)</span>'+digits(nums,P.hit)+tag(P.r+(bought?' · 구매완료':''))+'</div>'+
-          (Q?'<div class="pt-row"><span class="pt-g">구매 (모든 조)</span>'+digits(pu,Q.hit)+tag(Q.r)+'</div>':'');
+          ent.map(function(e){return '<div class="pt-row"><span class="pt-g">'+e.l+' (모든 조)</span>'+digits(e.n,e.R.hit)+tag(e.R.r)+'</div>'}).join('');
       }
       var ok=box.querySelector('.rs-ok');box.innerHTML=h;box.appendChild(ok||Object.assign(document.createElement('button'),{type:'button',className:'rs-ok',textContent:'확인'}));
     });
